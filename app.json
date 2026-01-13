@@ -7,7 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "studykey",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "description": "Interactive flashcards for learners of all ages. Perfect learning experience for everyone!",
     "privacy": "public",
     "platforms": [
@@ -47,8 +47,8 @@
       ],
       "allowBackup": true,
       "softwareKeyboardLayoutMode": "pan",
-      "enableProguardInReleaseBuilds": true,
-      "enableSeparateBuildPerCPUArchitecture": true,
+      "enableProguardInReleaseBuilds": false,
+      "enableSeparateBuildPerCPUArchitecture": false,
       "enableHermes": true,
       "shrinkResources": true,
       "minifyEnabled": true

@@ -37,9 +37,20 @@ export default function ToddlerLearningPage() {
     // Save this as the last accessed category
     AsyncStorage.setItem('toddler_last_category', category.id);
     
-    // Navigate to category-specific learning experience
+    // Navigate to category-specific learning experience (2D cards)
     router.push({
       pathname: '/toddler-category',
+      params: { categoryId: category.id }
+    });
+  };
+
+  const handle3DCategoryPress = (category: ToddlerCategory) => {
+    // Save this as the last accessed category
+    AsyncStorage.setItem('toddler_last_category', category.id);
+    
+    // Navigate to 3D card experience
+    router.push({
+      pathname: '/toddler-3d-cards',
       params: { categoryId: category.id }
     });
   };
@@ -82,8 +93,20 @@ export default function ToddlerLearningPage() {
             
             {/* Removed the continue button to keep UI clean */}
             
-            <View style={styles.categoryButton}>
-              <Text style={styles.categoryButtonText}>{category.buttonText}</Text>
+            <View style={styles.buttonContainer}>
+              <TouchableOpacity 
+                style={styles.categoryButton}
+                onPress={() => handleCategoryPress(category)}
+              >
+                <Text style={styles.categoryButtonText}>{category.buttonText}</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity 
+                style={styles.category3DButton}
+                onPress={() => handle3DCategoryPress(category)}
+              >
+                <Text style={styles.categoryButtonText}>3D Experience →</Text>
+              </TouchableOpacity>
             </View>
           </View>
         </LinearGradient>
@@ -312,5 +335,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     color: 'white',
+  },
+  buttonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginTop: 15,
+  },
+  category3DButton: {
+    flex: 1,
+    backgroundColor: 'rgba(255,255,255,0.3)',
+    borderRadius: 25,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.5)',
   },
 });

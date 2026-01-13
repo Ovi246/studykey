@@ -98,6 +98,7 @@ export default function RootLayout() {
             <Stack.Screen name="flashcards" options={{ headerShown: false }} />
             <Stack.Screen name="toddler-learning" options={{ headerShown: false }} />
             <Stack.Screen name="toddler-category" options={{ headerShown: false }} />
+                        <Stack.Screen name="toddler-3d-cards" options={{ headerShown: false }} />
             <Stack.Screen name="daily-affirmations" options={{ headerShown: false }} />
             <Stack.Screen name="travel-adventure" options={{ headerShown: false }} />
             <Stack.Screen name="debug-logs" options={{ headerShown: false }} />

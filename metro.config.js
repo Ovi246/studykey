@@ -23,6 +23,12 @@ if (process.env.USE_CLOUDINARY === 'true') {
   ];
 }
 
+// Exclude web-based Three.js file that breaks React Native bundling
+config.resolver.blockList = [
+  ...(config.resolver.blockList || []),
+  /skull\.js$/,  // Exclude the web-based skull.js file
+];
+
 
 
  

@@ -5,8 +5,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Image, Platform, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Platform, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated3DCard from '../components/Animated3DCard';
 import { getAudioAsset, getCloudinaryAudioAsset } from '../data/audioAssets';
 import { loadToddlerCards } from '../data/loadToddlers';
 import "../global.css";
@@ -993,6 +994,17 @@ export default function ToddlerCategoryPage() {
         >
           <Text className="text-xl text-white">{isAutoPlaying ? '⏸️' : '▶️'}</Text>
         </TouchableOpacity>
+        
+        {/* Button to visit static 3D card page */}
+        <TouchableOpacity
+          onPress={() => router.push({
+            pathname: '/toddler-3d-cards',
+            params: { categoryId }
+          })}
+          className="w-12 h-12 rounded-full bg-white/20 justify-center items-center border-2 border-white/30 ml-2"
+        >
+          <Text className="text-xl text-white">3D</Text>
+        </TouchableOpacity>
       </View>
 
       <View className="px-5 mb-5">
@@ -1027,138 +1039,22 @@ export default function ToddlerCategoryPage() {
         </View>
       ) : (
         // Use flex-1 to take all available space between progress bar and nav buttons
-        <View className="flex-1 justify-center px-5 mb-5">
+        <View className="flex-1 justify-center items-center mb-5">
           {currentCard && (
-            <TouchableOpacity
-              onPress={isAutoPlaying ? undefined : handleFlipCard}
-              activeOpacity={isAutoPlaying ? 1 : 0.8}
-              className="items-center h-full"
-            >
-              {/* Card takes full available height */}
-              <View className="bg-[#ffc842] rounded-2xl w-full max-w-[350px] h-full shadow-lg overflow-hidden">
-                {!showBack ? (
-                  // Front side - 60% image, 40% content
-                  <>
-                    {/* Image container - 60% of card height */}
-                    <View className="h-3/5 w-full items-center justify-center">
-                      <Image 
-                        source={getLetterImage(currentCard.front.text)} 
-                        className="w-full h-full" 
-                        resizeMode="contain" 
-                      />
-                    </View>
-                    
-                    {/* Content container - 40% of card height */}
-                    <View className="h-2/5 w-full flex-col justify-around">
-                      <View className="justify-center items-center">
-                        <View className="bg-[#ffd886] w-full py-2">
-                          {renderWordText(
-                            currentCard.front.text, 
-                            highlightedText === currentCard.front.text
-                          )}
-                        </View>
-                      </View>
-                     
-                      {currentCard.front.sentence && (
-                        <View className="mb-3 p-3 items-center">
-                          {renderSentenceText(
-                            currentCard.front.sentence, 
-                            highlightedText === currentCard.front.sentence
-                          )}
-                        </View>
-                      )}
-
-                      {!isAutoPlaying && (
-                        <View className="flex-row flex-wrap justify-center gap-2">
-                          <TouchableOpacity
-                            onPress={() => playAudioWithHighlight('word', currentCard.front.text, currentCard.id)}
-                            className="bg-orange-500 rounded-full py-2 px-3"
-                            disabled={isPlayingAudio}
-                          >
-                            <Text className="text-xs text-white font-bold text-center">🔊 Say</Text>
-                          </TouchableOpacity>
-                          {currentCard.front.sentence && (
-                            <TouchableOpacity
-                              onPress={() => playAudioWithHighlight('sentence', currentCard.front.sentence!, currentCard.id)}
-                              className="bg-orange-500 rounded-full py-2 px-3"
-                              disabled={isPlayingAudio}
-                            >
-                              <Text className="text-xs text-white font-bold text-center">🗣️ Sentence</Text>
-                            </TouchableOpacity>
-                          )}
-                        </View>
-                      )}
-
-                      <Text className="text-xs text-gray-400 text-center italic mt-2">
-                        {isAutoPlaying ? 'Auto Play Active 🎥' : 'Tap card to see answer'}
-                      </Text>
-                    </View>
-                  </>
-                ) : (
-                  // Back side - 60% image, 40% content
-                  <>
-                    {/* Image container - 60% of card height */}
-                    <View className="h-3/5 w-full items-center justify-center">
-                      <Image 
-                        source={getAnimalImage(currentCard.back.text)} 
-                        className="w-full h-full" 
-                        resizeMode="contain" 
-                      />
-                    </View>
-                    
-                    {/* Content container - 40% of card height */}
-                    <View className="h-2/5 w-full  flex-col justify-around">
-                      <View className="justify-center items-center">
-                        <View className="bg-[#ffd886] w-full py-2">
-                          {renderWordText(
-                            currentCard.back.text, 
-                            highlightedText === currentCard.back.text
-                          )}
-                        </View>
-                      </View>
-                     
-                      {currentCard.back.sentence && (
-                        <View className="mb-3 p-3 items-center">
-                          {renderSentenceText(
-                            currentCard.back.sentence, 
-                            highlightedText === currentCard.back.sentence
-                          )}
-                        </View>
-                      )}
-
-                      {!isAutoPlaying && (
-                        <View className="flex-row flex-wrap justify-center gap-2">
-                          <TouchableOpacity
-                            onPress={() => {
-                              // For animals-letters category, use 'animal' audio type for back side
-                              const audioType = categoryId === 'animals-letters' ? 'animal' : 'word';
-                              playAudioWithHighlight(audioType as any, currentCard.back.text, currentCard.id);
-                            }}
-                            className="bg-orange-500 rounded-full py-2 px-3"
-                            disabled={isPlayingAudio}
-                          >
-                            <Text className="text-xs text-white font-bold text-center">🔊 Say</Text>
-                          </TouchableOpacity>
-                          {currentCard.back.sentence && (
-                            <TouchableOpacity
-                              onPress={() => {
-                                // For animals-letters category, use 'animal_sentence' audio type for back side sentences
-                                const sentenceAudioType = categoryId === 'animals-letters' ? 'animal_sentence' : 'sentence';
-                                playAudioWithHighlight(sentenceAudioType as any, currentCard.back.sentence!, currentCard.id);
-                              }}
-                              className="bg-orange-500 rounded-full py-2 px-3"
-                              disabled={isPlayingAudio}
-                            >
-                              <Text className="text-xs text-white font-bold text-center">🗣️ Sentence</Text>
-                            </TouchableOpacity>
-                          )}
-                        </View>
-                      )}
-                    </View>
-                  </>
-                )}
-              </View>
-            </TouchableOpacity>
+            <Animated3DCard
+              card={currentCard}
+              showBack={showBack}
+              onFlip={handleFlipCard}
+              isAutoPlaying={isAutoPlaying}
+              isPlayingAudio={isPlayingAudio}
+              highlightedText={highlightedText}
+              renderWordText={renderWordText}
+              renderSentenceText={renderSentenceText}
+              getLetterImage={getLetterImage}
+              getAnimalImage={getAnimalImage}
+              categoryId={categoryId}
+              playAudioWithHighlight={playAudioWithHighlight}
+            />
           )}
         </View>
       )}
