@@ -120,6 +120,13 @@ pids
 *.bak
 *.orig
 
+# Audio files (hosted on Cloudinary, not in git)
+audios/
+assets/audio/
+
+# Google Service Account (NEVER commit)
+google-service-account.json
+
 # Cloudinary credentials (security)
 cloudinary-config.json
 

@@ -40,10 +40,10 @@ const failedFiles = [];
 
 async function uploadFile(filePath) {
   const fileName = path.basename(filePath, path.extname(filePath));
-  
+
   try {
     console.log(`📤 Uploading ${fileName}...`);
-    
+
     const result = await cloudinary.uploader.upload(filePath, {
       resource_type: 'video', // Use 'video' for audio files in Cloudinary
       public_id: fileName,
@@ -52,16 +52,16 @@ async function uploadFile(filePath) {
       audio_codec: 'mp3',
       quality: 'auto:good' // Optimize quality/size
     });
-    
+
     uploadedFiles.push({
       original: path.basename(filePath),
       cloudinaryUrl: result.secure_url,
       publicId: result.public_id,
       size: result.bytes
     });
-    
+
     console.log(`✅ Uploaded ${fileName} - ${(result.bytes / 1024).toFixed(1)}KB`);
-    
+
   } catch (error) {
     console.error(`❌ Failed to upload ${fileName}:`, error.message);
     failedFiles.push(path.basename(filePath));
@@ -70,49 +70,49 @@ async function uploadFile(filePath) {
 
 async function uploadAllFiles() {
   console.log('🚀 Starting Cloudinary upload...\n');
-  
+
   try {
     if (!fs.existsSync(audioDir)) {
       console.error(`❌ Audio directory not found: ${audioDir}`);
       return;
     }
-    
+
     const files = fs.readdirSync(audioDir)
       .filter(file => /\.(mp3|m4a|wav)$/i.test(file))
       .map(file => path.join(audioDir, file));
-    
+
     console.log(`📁 Found ${files.length} audio files\n`);
-    
+
     // Upload files in batches to avoid rate limiting
     const batchSize = 5;
     for (let i = 0; i < files.length; i += batchSize) {
       const batch = files.slice(i, i + batchSize);
       await Promise.all(batch.map(uploadFile));
-      
+
       if (i + batchSize < files.length) {
         console.log(`⏳ Waiting 2 seconds before next batch...\n`);
         await new Promise(resolve => setTimeout(resolve, 2000));
       }
     }
-    
+
     console.log('\n📊 Upload Summary:');
     console.log(`✅ Successfully uploaded: ${uploadedFiles.length} files`);
     console.log(`❌ Failed uploads: ${failedFiles.length} files`);
-    
+
     if (failedFiles.length > 0) {
       console.log('\nFailed files:', failedFiles.join(', '));
     }
-    
+
     // Generate mapping for audioAssets.ts
     if (uploadedFiles.length > 0) {
       console.log('\n📝 Generated Cloudinary URL mapping:');
       console.log('// Copy this to your audioAssets.ts file\n');
-      
+
       uploadedFiles.forEach(file => {
         console.log(`// ${file.original} -> ${file.cloudinaryUrl}`);
       });
     }
-    
+
   } catch (error) {
     console.error('❌ Upload failed:', error.message);
   }

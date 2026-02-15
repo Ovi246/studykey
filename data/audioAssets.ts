@@ -1,25 +1,34 @@
 // Audio assets mapping for toddler learning
 // Using Cloudinary URLs for optimized builds and smaller APK size
 
+
 import RemoteLogger from '../utils/RemoteLogger';
 
 // Cloudinary configuration - Your actual cloud name from successful upload
-const CLOUDINARY_CLOUD_NAME = 'dapnwrxsv';
+const CLOUDINARY_CLOUD_NAME = process.env.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME;
 const CLOUDINARY_BASE_URL = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/video/upload`;
 const CLOUDINARY_FOLDER = 'studykey-audio'; // Folder where all audio files are stored
 
 // Helper function to generate Cloudinary URL with audio optimization and folder
 const getCloudinaryAudioUrl = (fileName: string, options: string = 'f_auto,q_auto:good') => {
   try {
-    // Remove file extension for Cloudinary (it auto-detects format)
-    const fileNameWithoutExt = fileName.replace(/\.[^/.]+$/, "");
-    const url = `${CLOUDINARY_BASE_URL}/${options}/${CLOUDINARY_FOLDER}/${fileNameWithoutExt}`;
-    
+    // Cloudinary for audio (video resource type) requires the file extension
+    // We stripped it before, but for audio playback we likely need it or need to ensure it's there
+    // If the fileName (from map) doesn't have extension, add .mp3
+    let publicId = fileName;
+    if (!publicId.toLowerCase().endsWith('.mp3')) {
+      publicId = `${publicId}.mp3`;
+    }
+
+    // Cloudinary URL construction
+    // Files are uploaded to 'study-key/' folder on Cloudinary
+    const url = `${CLOUDINARY_BASE_URL}/${options}/study-key/${publicId}`;
+
     // Add logging for production debugging
     if (__DEV__ === false) {
       console.log(`[CLOUDINARY] Generated URL: ${url}`);
     }
-    
+
     return url;
   } catch (error) {
     console.error('[CLOUDINARY] Error generating URL:', error);
@@ -48,7 +57,7 @@ if (__DEV__ === false) {
 const audioFileNameMap: { [key: string]: string } = {
   // Animals & Letters category - Letters (Front side)
   'animals-letters_1_word.mp3': 'A.mp3',
-  'animals-letters_2_word.mp3': 'B.mp3', 
+  'animals-letters_2_word.mp3': 'B.mp3',
   'animals-letters_3_word.mp3': 'C.mp3',
   'animals-letters_4_word.mp3': 'D.mp3',
   'animals-letters_5_word.mp3': 'E.mp3',
@@ -223,28 +232,49 @@ const audioFileNameMap: { [key: string]: string } = {
 // Simplified audio assets - Now uses filename mapping to Cloudinary
 export const audioAssets = {};
 
+import cloudinaryAudioMap from './cloudinaryAudioMap.json';
+
 // Enhanced getAudioAsset function that maps internal names to actual Cloudinary filenames
 export const getAudioAsset = (fileName: string) => {
   try {
-    // Map internal filename to actual Cloudinary filename FIRST
-    const actualFileName = audioFileNameMap[fileName] || fileName;
-    
+    // 1. First check our dynamic Cloudinary map from the script
+    // This handles cases like "1.mp3" -> "1_jgkm3r"
+    const mappedCloudinaryName = (cloudinaryAudioMap as any)[fileName];
+
+    // 2. Fallback to static map if not in dynamic map
+    const manualMappedName = audioFileNameMap[fileName];
+
+    // Determine the final name to use
+    const actualFileName = mappedCloudinaryName || manualMappedName || fileName;
+
     RemoteLogger.log(`🗂️ Audio mapping: ${fileName} → ${actualFileName}`);
     RemoteLogger.log(`🌤️ Generating Cloudinary URL for: ${actualFileName}`);
-    
+
     const url = getCloudinaryAudioUrl(actualFileName);
-    
+
     if (!url) {
       RemoteLogger.error(`Failed to generate URL for: ${actualFileName}`, 'URL generation failed');
       return null;
     }
-    
+
     RemoteLogger.log(`✅ Generated Cloudinary URL: ${url}`);
     return url;
   } catch (error) {
     RemoteLogger.error(`Error in getAudioAsset for ${fileName}`, error);
     return null;
   }
+};
+
+// Generic audio URLs (not category-specific)
+const GENERIC_AUDIO_URLS: Record<string, string> = {
+  'lets-count': `${CLOUDINARY_BASE_URL}/study-key/lets-count.mp3`,
+  'yay-you-got-it': `${CLOUDINARY_BASE_URL}/study-key/yay-you-got-it.mp3`,
+  'amazing-you-did-it': `${CLOUDINARY_BASE_URL}/study-key/yay-you-got-it.mp3`, // Use same file
+};
+
+// Function to get generic audio URL
+export const getGenericAudioUrl = (audioId: string): string | null => {
+  return GENERIC_AUDIO_URLS[audioId] || null;
 };
 
 // Alternative function specifically for Cloudinary URLs with custom optimization
@@ -284,18 +314,18 @@ export const testCloudinaryConnection = async () => {
     if (!testUrl) {
       throw new Error('Failed to generate test URL');
     }
-    
+
     RemoteLogger.log(`🌍 Testing Cloudinary connection: ${testUrl}`);
-    
+
     // Test if we can reach Cloudinary (basic connectivity check)
     const response = await fetch(testUrl, { method: 'HEAD' });
     const success = response.status === 200;
     RemoteLogger.log(`🌐 Cloudinary connectivity test: ${success ? 'SUCCESS' : 'FAILED'} (${response.status})`);
-    
+
     if (!success) {
       RemoteLogger.log(`🚨 Network or Cloudinary issue detected in APK`);
     }
-    
+
     return success;
   } catch (error) {
     RemoteLogger.error('Cloudinary connection test failed', error);

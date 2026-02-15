@@ -12,7 +12,38 @@ export interface ToddlerCard {
     sound?: string;
   };
   category: 'fruits-colors' | 'numbers-objects' | 'animals-letters' | 'shapes';
+  color?: string; // Card-specific background color
 }
+
+// Color palette for A-Z letter cards
+export const LETTER_CARD_COLORS: Record<string, string> = {
+  A: '#F9A825', // Orange/Yellow
+  B: '#EC407A', // Pink
+  C: '#66BB6A', // Green
+  D: '#42A5F5', // Blue
+  E: '#AB47BC', // Purple
+  F: '#FF7043', // Deep Orange
+  G: '#26A69A', // Teal
+  H: '#EF5350', // Red
+  I: '#5C6BC0', // Indigo
+  J: '#FFCA28', // Amber
+  K: '#8D6E63', // Brown
+  L: '#78909C', // Blue Grey
+  M: '#26C6DA', // Cyan
+  N: '#9CCC65', // Light Green
+  O: '#FF8A65', // Light Orange
+  P: '#BA68C8', // Light Purple
+  Q: '#4DB6AC', // Light Teal
+  R: '#F44336', // Bright Red
+  S: '#29B6F6', // Light Blue
+  T: '#FFEE58', // Yellow
+  U: '#7E57C2', // Deep Purple
+  V: '#66BB6A', // Green
+  W: '#FFA726', // Orange
+  X: '#EC407A', // Pink
+  Y: '#26A69A', // Teal
+  Z: '#42A5F5', // Blue
+};
 
 export interface ToddlerCategory {
   id: 'fruits-colors' | 'numbers-objects' | 'animals-letters' | 'shapes';
